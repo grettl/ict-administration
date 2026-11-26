@@ -1,0 +1,25 @@
+groups:
+  - name: support-triage
+    rules:
+      - alert: SupportComponentUnavailable
+        expr: support_component_up == 0 or up{job=~"n8n|support-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Компонент автоматизации недоступен больше минуты"
+
+      - alert: SupportWorkflowFailed
+        expr: sum(increase(n8n_workflow_execution_duration_seconds_count{status!="success"}[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "За последние 5 минут появились неуспешные выполнения"
+
+      - alert: SupportWorkflowSlow
+        expr: sum(rate(n8n_workflow_execution_duration_seconds_sum{status="success"}[5m])) / sum(rate(n8n_workflow_execution_duration_seconds_count{status="success"}[5m])) > 120
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Среднее время выполнения превышает 120 секунд"

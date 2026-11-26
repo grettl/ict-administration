@@ -1,0 +1,25 @@
+services:
+  ollama:
+    environment:
+      HTTPS_PROXY: "${OLLAMA_HTTPS_PROXY:-}"
+      NO_PROXY: localhost,127.0.0.1,::1,n8n,ollama
+
+  mcp-tickets:
+    image: lab7-mcp:local
+    build: ./mcp
+    restart: unless-stopped
+    environment:
+      MCP_ROLE: tickets
+    volumes:
+      - ./mcp:/app:ro
+      - ./data:/data
+      - ./reports:/reports
+
+  mcp-knowledge:
+    image: lab7-mcp:local
+    restart: unless-stopped
+    environment:
+      MCP_ROLE: knowledge
+    volumes:
+      - ./mcp:/app:ro
+      - ./data:/data:ro
